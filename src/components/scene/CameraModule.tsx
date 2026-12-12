@@ -150,11 +150,11 @@ function LensUnit({
         />
       </mesh>
 
-      {/* Interactive hover highlight ring */}
+      {/* Subtle delicate white hover ring */}
       {isHighlighted && (
         <mesh position={[0, 0, -protrusion - 0.004]} rotation={[0, Math.PI, 0]}>
-          <ringGeometry args={[outerR * 1.08, outerR * 1.24, 40]} />
-          <meshBasicMaterial color="#3b82f6" transparent opacity={0.95} side={THREE.DoubleSide} />
+          <ringGeometry args={[outerR * 1.045, outerR * 1.095, 48]} />
+          <meshBasicMaterial color="#ffffff" transparent opacity={0.62} side={THREE.DoubleSide} />
         </mesh>
       )}
     </group>
@@ -210,23 +210,23 @@ export function CameraModule({
       // XR/16e/17e have flash below or beside; SE has flash to the right (toward -X)
       const isSE = model.series === 'iPhone SE';
       flashPos = isSE
-        ? [cx - lensD * 1.15, cy, backZ - 0.002]
-        : [cx - lensD * 0.02, cy - lensD * 1.05, backZ - 0.002];
+        ? [cx - lensD * 1.22, cy, backZ - 0.002]
+        : [cx - lensD * 0.02, cy - lensD * 1.15, backZ - 0.002];
       micPos = isSE
-        ? [cx - lensD * 0.65, cy, backZ - 0.002]
-        : [cx - lensD * 0.02, cy - lensD * 0.65, backZ - 0.002];
-      flashRadius = 0.028;
+        ? [cx - lensD * 0.72, cy, backZ - 0.002]
+        : [cx - lensD * 0.02, cy - lensD * 0.72, backZ - 0.002];
+      flashRadius = 0.024;
     } else if (layout === 'vertical-pill') {
       const isModernPill = model.year >= 2024; // iPhone 16 / 17
       const pillW = isModernPill ? lensD * 1.24 : lensD * 1.32;
-      const pillH = isModernPill ? lensD * 2.45 : lensD * 2.75;
+      const pillH = isModernPill ? lensD * 2.45 : lensD * 2.98;
       const cx = leftBackX - pillW / 2 - 0.065;
       const cy = topY - pillH / 2 - 0.065;
       plateauGeo = createPillGeometry(pillW, pillH, plateauDepth, 0.004);
       plateauPos = [cx, cy, backZ - plateauDepth / 2];
       plateauIsDark = !isModernPill;
 
-      const offsetY = isModernPill ? pillH * 0.24 : pillH * 0.29;
+      const offsetY = isModernPill ? pillH * 0.24 : pillH * 0.305;
       lenses = [
         { x: cx, y: cy + offsetY, spec: mainCam, diameter: lensD },
         ...(uwCam || teleCam
@@ -236,20 +236,20 @@ export function CameraModule({
 
       if (isModernPill) {
         // Flash sits cleanly outside the pill toward center (-X)
-        flashPos = [cx - pillW * 0.78, cy + 0.005, backZ - 0.002];
-        micPos = [cx - pillW * 0.78, cy - 0.06, backZ - 0.002];
-        flashRadius = 0.03;
-      } else {
-        // iPhone X / XS: flash sits right between the two lenses inside the pill
-        flashPos = [cx, cy, backZ - plateauDepth];
-        micPos = [cx, cy - offsetY * 0.45, backZ - plateauDepth];
+        flashPos = [cx - pillW * 0.82, cy + 0.005, backZ - 0.002];
+        micPos = [cx - pillW * 0.82, cy - 0.06, backZ - 0.002];
         flashRadius = 0.026;
+      } else {
+        // iPhone X / XS: flash sits cleanly centered between the two lenses inside the pill
+        flashPos = [cx, cy, backZ - plateauDepth];
+        micPos = [cx, cy - offsetY * 0.42, backZ - plateauDepth];
+        flashRadius = 0.02;
       }
     } else if (layout === 'square-dual-vertical' || layout === 'square-dual-diagonal') {
-      const sqSize = Math.max(0.28, lensD * 2.45);
+      const sqSize = Math.max(0.29, lensD * 2.55);
       const cx = leftBackX - sqSize / 2 - 0.05;
       const cy = topY - sqSize / 2 - 0.05;
-      plateauGeo = createBeveledRoundedBox(sqSize, sqSize, plateauDepth, sqSize * 0.25, 0.005, 0.005, 4, 14);
+      plateauGeo = createBeveledRoundedBox(sqSize, sqSize, plateauDepth, sqSize * 0.25, 0.005, 0.005, 5, 20);
       plateauPos = [cx, cy, backZ - plateauDepth / 2];
 
       const d = sqSize * 0.24;
@@ -259,8 +259,8 @@ export function CameraModule({
           { x: cx + d * 0.9, y: cy + d, spec: mainCam, diameter: lensD },
           ...(secondCam ? [{ x: cx + d * 0.9, y: cy - d, spec: secondCam, diameter: lensD }] : []),
         ];
-        flashPos = [cx - d * 0.85, cy + d * 0.75, backZ - plateauDepth];
-        micPos = [cx - d * 0.85, cy - d * 0.55, backZ - plateauDepth];
+        flashPos = [cx - d * 0.9, cy + d * 0.82, backZ - plateauDepth];
+        micPos = [cx - d * 0.9, cy - d * 0.58, backZ - plateauDepth];
       } else {
         // Diagonal (13, 14, 15)
         lenses = [
@@ -270,28 +270,28 @@ export function CameraModule({
         flashPos = [cx - d, cy + d, backZ - plateauDepth];
         micPos = [cx + d, cy - d, backZ - plateauDepth];
       }
-      flashRadius = 0.031;
+      flashRadius = 0.026;
     } else if (layout === 'square-triple') {
-      const sqSize = Math.max(0.32, lensD * 2.55);
-      const cx = leftBackX - sqSize / 2 - 0.048;
-      const cy = topY - sqSize / 2 - 0.048;
-      plateauGeo = createBeveledRoundedBox(sqSize, sqSize, plateauDepth, sqSize * 0.24, 0.005, 0.005, 4, 14);
+      const sqSize = Math.max(0.33, lensD * 2.66);
+      const cx = leftBackX - sqSize / 2 - 0.044;
+      const cy = topY - sqSize / 2 - 0.044;
+      plateauGeo = createBeveledRoundedBox(sqSize, sqSize, plateauDepth, sqSize * 0.24, 0.005, 0.005, 5, 20);
       plateauPos = [cx, cy, backZ - plateauDepth / 2];
 
-      const dx = sqSize * 0.24;
-      const dy = sqSize * 0.245;
+      const dx = sqSize * 0.245;
+      const dy = sqSize * 0.248;
       lenses = [
         { x: cx + dx, y: cy + dy, spec: mainCam, diameter: lensD },
         ...(teleCam ? [{ x: cx + dx, y: cy - dy, spec: teleCam, diameter: lensD }] : []),
-        ...(uwCam ? [{ x: cx - dx * 0.92, y: cy, spec: uwCam, diameter: lensD }] : []),
+        ...(uwCam ? [{ x: cx - dx * 0.94, y: cy, spec: uwCam, diameter: lensD }] : []),
       ];
 
-      flashPos = [cx - dx * 0.92, cy + dy * 1.15, backZ - plateauDepth];
+      flashPos = [cx - dx * 0.94, cy + sqSize * 0.365, backZ - plateauDepth];
       if (geometry.hasLidar) {
-        lidarPos = [cx - dx * 0.92, cy - dy * 1.12, backZ - plateauDepth];
+        lidarPos = [cx - dx * 0.94, cy - sqSize * 0.365, backZ - plateauDepth];
       }
-      micPos = [cx - dx * 0.25, cy - dy * 1.15, backZ - plateauDepth];
-      flashRadius = 0.031;
+      micPos = [cx - dx * 0.2, cy - sqSize * 0.375, backZ - plateauDepth];
+      flashRadius = 0.025;
     } else if (layout === 'bar-single') {
       // iPhone Air sleek wide horizontal camera plateau
       const barW = panelWidth * 0.84;
@@ -304,14 +304,14 @@ export function CameraModule({
       lenses = [{ x: barW / 2 - barH / 2, y: cy, spec: mainCam, diameter: lensD }];
       flashPos = [-barW / 2 + barH * 0.55, cy, backZ - plateauDepth];
       micPos = [-barW / 2 + barH * 0.98, cy, backZ - plateauDepth];
-      flashRadius = 0.03;
+      flashRadius = 0.026;
     } else if (layout === 'bar-triple') {
       // iPhone 17 Pro / 18 Pro full-width precision machined plateau
       const barW = panelWidth * 0.88;
       const barH = Math.max(0.35, lensD * 2.48);
       const cx = 0;
       const cy = topY - barH / 2 - 0.048;
-      plateauGeo = createBeveledRoundedBox(barW, barH, plateauDepth, barH * 0.26, 0.006, 0.006, 4, 16);
+      plateauGeo = createBeveledRoundedBox(barW, barH, plateauDepth, barH * 0.26, 0.006, 0.006, 5, 22);
       plateauPos = [cx, cy, backZ - plateauDepth / 2];
 
       const clusterX = barW / 2 - barH * 0.52;
@@ -325,12 +325,12 @@ export function CameraModule({
 
       // Flash + LiDAR neatly aligned on the far right (back view -> -X)
       const rightEdgeX = -barW / 2 + 0.085;
-      flashPos = [rightEdgeX, cy + dy * 0.95, backZ - plateauDepth];
+      flashPos = [rightEdgeX, cy + dy * 0.98, backZ - plateauDepth];
       if (geometry.hasLidar) {
-        lidarPos = [rightEdgeX, cy - dy * 0.95, backZ - plateauDepth];
+        lidarPos = [rightEdgeX, cy - dy * 0.98, backZ - plateauDepth];
       }
       micPos = [rightEdgeX, cy, backZ - plateauDepth];
-      flashRadius = 0.033;
+      flashRadius = 0.028;
     } else if (layout === 'duo-bar-dual') {
       // iPhone Duo compact horizontal dual-lens camera bar
       const barW = panelWidth * 0.78;
@@ -347,7 +347,7 @@ export function CameraModule({
       ];
       flashPos = [-barW * 0.34, cy, backZ - plateauDepth];
       micPos = [-barW * 0.2, cy, backZ - plateauDepth];
-      flashRadius = 0.03;
+      flashRadius = 0.026;
     }
 
     return {
@@ -444,7 +444,7 @@ export function CameraModule({
               onHoverPart(null);
             }}
           >
-            <cylinderGeometry args={[0.032, 0.032, 0.004, 24]} />
+            <cylinderGeometry args={[0.026, 0.026, 0.004, 28]} />
             <meshPhysicalMaterial
               color="#0d0e13"
               metalness={0.35}
@@ -454,8 +454,8 @@ export function CameraModule({
           </mesh>
           {hoveredPartId === 'lidar' && (
             <mesh position={[0, 0, -0.005]} rotation={[0, Math.PI, 0]}>
-              <ringGeometry args={[0.038, 0.048, 32]} />
-              <meshBasicMaterial color="#3b82f6" transparent opacity={0.9} side={THREE.DoubleSide} />
+              <ringGeometry args={[0.031, 0.036, 36]} />
+              <meshBasicMaterial color="#ffffff" transparent opacity={0.62} side={THREE.DoubleSide} />
             </mesh>
           )}
         </group>

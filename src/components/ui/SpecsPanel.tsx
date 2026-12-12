@@ -43,8 +43,8 @@ export function SpecsPanel({
   const cardClass = (id: string) =>
     `rounded-2xl border p-3 transition-all duration-200 ${
       activePartId === id
-        ? 'border-blue-400/60 bg-blue-500/14 shadow-[0_0_24px_rgba(59,130,246,0.18)]'
-        : 'border-white/8 bg-white/[0.03] hover:border-white/15 hover:bg-white/[0.05]'
+        ? 'border-white/40 bg-white/[0.08] shadow-[0_0_20px_rgba(255,255,255,0.08)]'
+        : 'border-white/8 bg-white/[0.03] hover:border-white/20 hover:bg-white/[0.05]'
     }`;
 
   return (

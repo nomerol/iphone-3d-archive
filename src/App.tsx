@@ -16,9 +16,14 @@ export default function App() {
   const [flashlightOn, setFlashlightOn] = useState(false);
   const [screenOn, setScreenOn] = useState(true);
   const [isUnfolded, setIsUnfolded] = useState(true);
-  const [showTooltips, setShowTooltips] = useState(true);
-  const [cameraPreset, setCameraPreset] = useState<CameraPreset>('iso');
-  const [presetTrigger, setPresetTrigger] = useState(0);
+
+  // Active pill shown in the top status bar
+  const [activePreset, setActivePreset] = useState<CameraPreset>('iso');
+  // Camera movement command (only changes when user clicks a preset button, NOT when manually orbiting!)
+  const [presetCommand, setPresetCommand] = useState<{ preset: CameraPreset; trigger: number }>({
+    preset: 'iso',
+    trigger: 0,
+  });
 
   // Hover state from 3D scene
   const [hoveredPart, setHoveredPart] = useState<HoveredPart | null>(null);
@@ -36,8 +41,13 @@ export default function App() {
   }, []);
 
   const handleSelectPreset = useCallback((preset: CameraPreset) => {
-    setCameraPreset(preset);
-    setPresetTrigger((n) => n + 1);
+    setActivePreset(preset);
+    setPresetCommand((prev) => ({ preset, trigger: prev.trigger + 1 }));
+  }, []);
+
+  // Automatically reflect '3D-обзор' in the top bar as soon as user starts rotating freely
+  const handleUserOrbit = useCallback(() => {
+    setActivePreset('iso');
   }, []);
 
   const handleToggleFlashlight = useCallback(() => {
@@ -63,13 +73,12 @@ export default function App() {
           flashlightOn={flashlightOn}
           screenOn={screenOn}
           isUnfolded={isUnfolded}
-          showTooltips={showTooltips}
-          cameraPreset={cameraPreset}
-          presetTrigger={presetTrigger}
+          presetCommand={presetCommand}
           hoveredPart={hoveredPart}
           highlightedPartId={specHoverId}
           onHoverPart={setHoveredPart}
           onToggleFlashlight={handleToggleFlashlight}
+          onUserOrbit={handleUserOrbit}
         />
 
         <ViewportControls
@@ -82,9 +91,7 @@ export default function App() {
           onToggleScreen={handleToggleScreen}
           isUnfolded={isUnfolded}
           onToggleFold={() => setIsUnfolded((v) => !v)}
-          showTooltips={showTooltips}
-          onToggleTooltips={() => setShowTooltips((v) => !v)}
-          activePreset={cameraPreset}
+          activePreset={activePreset}
           onSelectPreset={handleSelectPreset}
         />
       </main>

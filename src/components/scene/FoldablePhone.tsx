@@ -5,6 +5,7 @@ import type { HoveredPart, IphoneColor, IphoneModel } from '../../types/iphone';
 import { createHalfRoundedRectShape, createRoundedRectShape, MM } from '../../utils/geometry';
 import { getBackMaterialProps, getFrameMaterialProps } from '../../utils/materials';
 import { buildCameraPartInfo, buildDisplayPartInfo, buildHingePartInfo } from '../../utils/partInfo';
+import { createStockWallpaperTexture } from '../../utils/wallpapers';
 import { CameraModule } from './CameraModule';
 import { SideControls } from './SideControls';
 
@@ -17,51 +18,6 @@ interface FoldablePhoneProps {
   hoveredPartId: string | null;
   onHoverPart: (part: HoveredPart | null) => void;
   onToggleFlashlight: () => void;
-}
-
-function createFoldScreenTexture(accentHex: string, title: string, isInner: boolean): THREE.CanvasTexture {
-  const canvas = document.createElement('canvas');
-  canvas.width = isInner ? 1024 : 512;
-  canvas.height = 768;
-  const ctx = canvas.getContext('2d')!;
-
-  ctx.fillStyle = '#05060b';
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-  const grad = ctx.createRadialGradient(
-    canvas.width * 0.5,
-    canvas.height * 0.45,
-    20,
-    canvas.width * 0.5,
-    canvas.height * 0.5,
-    isInner ? 480 : 360
-  );
-  grad.addColorStop(0, `${accentHex}45`);
-  grad.addColorStop(0.5, 'rgba(59,130,246,0.18)');
-  grad.addColorStop(1, 'rgba(5,6,11,0)');
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-  ctx.strokeStyle = 'rgba(255,255,255,0.07)';
-  ctx.lineWidth = 2;
-  for (let i = 0; i < 4; i++) {
-    ctx.beginPath();
-    ctx.arc(canvas.width * 0.5, canvas.height * 0.55, (isInner ? 160 : 110) + i * 48, 0, Math.PI * 2);
-    ctx.stroke();
-  }
-
-  ctx.fillStyle = 'rgba(255,255,255,0.82)';
-  ctx.font = `600 ${isInner ? 108 : 84}px -apple-system, BlinkMacSystemFont, Inter, sans-serif`;
-  ctx.textAlign = 'center';
-  ctx.fillText('9:41', canvas.width / 2, 240);
-
-  ctx.fillStyle = 'rgba(255,255,255,0.45)';
-  ctx.font = `500 ${isInner ? 26 : 22}px -apple-system, BlinkMacSystemFont, Inter, sans-serif`;
-  ctx.fillText(title, canvas.width / 2, 145);
-
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  return tex;
 }
 
 export function FoldablePhone({
@@ -196,12 +152,24 @@ export function FoldablePhone({
     }, [halfWidth, totalHeight, halfDepth, cornerR]);
 
   const innerTex = useMemo(
-    () => createFoldScreenTexture(color.swatchHex, 'iPhone Duo · 7.6" Inner', true),
-    [color.swatchHex]
+    () =>
+      createStockWallpaperTexture(model, color, {
+        isInnerFold: true,
+        width: 1024,
+        height: 768,
+        label: 'iPhone Duo · 7.6"',
+      }),
+    [model, color]
   );
   const outerTex = useMemo(
-    () => createFoldScreenTexture(color.swatchHex, 'iPhone Duo · 5.4"', false),
-    [color.swatchHex]
+    () =>
+      createStockWallpaperTexture(model, color, {
+        isInnerFold: false,
+        width: 512,
+        height: 768,
+        label: 'iPhone Duo · 5.4"',
+      }),
+    [model, color]
   );
 
   useEffect(() => {
@@ -256,7 +224,7 @@ export function FoldablePhone({
       Math.min(1, delta * 8)
     );
     const p = screenPowerRef.current;
-    const baseEmissive = hoveredPartId === 'display' ? 1.2 : 0.72;
+    const baseEmissive = hoveredPartId === 'display' ? 0.9 : 0.72;
     for (const mat of [innerLeftMatRef.current, innerRightMatRef.current, outerMatRef.current]) {
       if (mat) {
         mat.color.copy(offColor).lerp(onColor, p);
@@ -266,7 +234,6 @@ export function FoldablePhone({
   });
 
   const isHingeHovered = hoveredPartId === 'hinge';
-  const isDisplayHovered = hoveredPartId === 'display';
   const isFrontCamHovered = hoveredPartId === 'cam-front';
 
   return (
@@ -287,9 +254,9 @@ export function FoldablePhone({
       >
         <cylinderGeometry args={[halfDepth * 0.62, halfDepth * 0.62, totalHeight * 0.96, 20]} />
         <meshPhysicalMaterial
-          color={isHingeHovered ? '#3b82f6' : color.frameHex}
-          emissive={isHingeHovered ? '#2563eb' : '#000000'}
-          emissiveIntensity={isHingeHovered ? 0.5 : 0}
+          color={color.frameHex}
+          emissive={isHingeHovered ? '#ffffff' : '#000000'}
+          emissiveIntensity={isHingeHovered ? 0.3 : 0}
           metalness={framePBR.metalness}
           roughness={framePBR.roughness}
         />
@@ -325,11 +292,12 @@ export function FoldablePhone({
             <meshPhysicalMaterial
               ref={innerLeftMatRef}
               map={innerTex}
-              emissive="#182236"
+              emissive="#ffffff"
               emissiveMap={innerTex}
-              emissiveIntensity={screenOn ? (isDisplayHovered ? 1.2 : 0.72) : 0}
-              roughness={0.08}
+              emissiveIntensity={screenOn ? 0.72 : 0}
+              roughness={0.075}
               clearcoat={0.9}
+              clearcoatRoughness={0.045}
             />
           </mesh>
 
@@ -352,11 +320,12 @@ export function FoldablePhone({
             <meshPhysicalMaterial
               ref={outerMatRef}
               map={outerTex}
-              emissive="#182236"
+              emissive="#ffffff"
               emissiveMap={outerTex}
-              emissiveIntensity={screenOn ? (isDisplayHovered ? 1.2 : 0.72) : 0}
-              roughness={0.05}
+              emissiveIntensity={screenOn ? 0.72 : 0}
+              roughness={0.06}
               clearcoat={1}
+              clearcoatRoughness={0.045}
             />
           </mesh>
 
@@ -379,8 +348,13 @@ export function FoldablePhone({
               onHoverPart(null);
             }}
           >
-            <circleGeometry args={[0.017, 20]} />
-            <meshPhysicalMaterial color={isFrontCamHovered ? '#3b82f6' : '#0b1736'} roughness={0.05} />
+            <circleGeometry args={[0.017, 24]} />
+            <meshPhysicalMaterial
+              color="#0b1736"
+              emissive={isFrontCamHovered ? '#ffffff' : '#000000'}
+              emissiveIntensity={isFrontCamHovered ? 0.45 : 0}
+              roughness={0.05}
+            />
           </mesh>
 
           {/* Left side controls */}
@@ -427,11 +401,12 @@ export function FoldablePhone({
             <meshPhysicalMaterial
               ref={innerRightMatRef}
               map={innerTex}
-              emissive="#182236"
+              emissive="#ffffff"
               emissiveMap={innerTex}
-              emissiveIntensity={screenOn ? (isDisplayHovered ? 1.2 : 0.72) : 0}
-              roughness={0.08}
+              emissiveIntensity={screenOn ? 0.72 : 0}
+              roughness={0.075}
               clearcoat={0.9}
+              clearcoatRoughness={0.045}
               side={THREE.DoubleSide}
             />
           </mesh>

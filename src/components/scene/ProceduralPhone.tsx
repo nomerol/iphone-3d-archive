@@ -166,6 +166,7 @@ export function ProceduralPhone({
       {/* Front Display, Notch / Dynamic Island / Home Button & Front Camera */}
       <ScreenSurface
         model={model}
+        color={color}
         width={width}
         height={height}
         frontZ={frontZ}

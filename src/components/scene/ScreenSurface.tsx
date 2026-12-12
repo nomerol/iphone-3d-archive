@@ -1,12 +1,14 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
-import type { HoveredPart, IphoneModel } from '../../types/iphone';
+import type { HoveredPart, IphoneColor, IphoneModel } from '../../types/iphone';
 import { createRoundedRectShape, MM } from '../../utils/geometry';
 import { buildCameraPartInfo, buildDisplayPartInfo } from '../../utils/partInfo';
+import { createStockWallpaperTexture } from '../../utils/wallpapers';
 
 interface ScreenSurfaceProps {
   model: IphoneModel;
+  color: IphoneColor;
   width: number;
   height: number;
   frontZ: number;
@@ -17,74 +19,9 @@ interface ScreenSurfaceProps {
   onHoverPart: (part: HoveredPart | null) => void;
 }
 
-/**
- * Generates a lightweight procedural dark-mode subtle wallpaper canvas texture
- * that looks sleek and premium without heavy external image files.
- */
-function createScreenTexture(accentHex: string, year: number, isHomeButton: boolean): THREE.CanvasTexture {
-  const canvas = document.createElement('canvas');
-  canvas.width = 512;
-  canvas.height = 1024;
-  const ctx = canvas.getContext('2d')!;
-
-  // Deep obsidian OLED base
-  ctx.fillStyle = '#05060a';
-  ctx.fillRect(0, 0, 512, 1024);
-
-  // Subtle ambient aurora glow matching the device's colorway
-  const grad1 = ctx.createRadialGradient(256, 360, 20, 256, 420, 340);
-  grad1.addColorStop(0, `${accentHex}44`);
-  grad1.addColorStop(0.55, `${accentHex}18`);
-  grad1.addColorStop(1, 'rgba(5,6,10,0)');
-  ctx.fillStyle = grad1;
-  ctx.fillRect(0, 0, 512, 1024);
-
-  const grad2 = ctx.createRadialGradient(140, 740, 10, 256, 720, 300);
-  grad2.addColorStop(0, 'rgba(59, 130, 246, 0.22)');
-  grad2.addColorStop(0.6, 'rgba(99, 102, 241, 0.08)');
-  grad2.addColorStop(1, 'rgba(5,6,10,0)');
-  ctx.fillStyle = grad2;
-  ctx.fillRect(0, 0, 512, 1024);
-
-  // Subtle curved light ribbons
-  ctx.strokeStyle = 'rgba(255,255,255,0.06)';
-  ctx.lineWidth = 2;
-  for (let i = 0; i < 4; i++) {
-    ctx.beginPath();
-    ctx.ellipse(256, 560 + i * 26, 220 - i * 18, 95 + i * 15, -0.22, 0, Math.PI * 2);
-    ctx.stroke();
-  }
-
-  // Minimalist iOS Lock Screen clock
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
-  ctx.font = '600 104px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText('9:41', 256, isHomeButton ? 240 : 250);
-
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.42)';
-  ctx.font = '500 22px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
-  ctx.fillText(`iPhone · ${year}`, 256, isHomeButton ? 145 : 155);
-
-  // Subtle home indicator bar on bezel-less models
-  if (!isHomeButton) {
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
-    const barW = 175;
-    const barH = 7;
-    const bx = (512 - barW) / 2;
-    const by = 985;
-    ctx.beginPath();
-    ctx.roundRect(bx, by, barW, barH, 4);
-    ctx.fill();
-  }
-
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 4;
-  return tex;
-}
-
 export function ScreenSurface({
   model,
+  color,
   width,
   height,
   frontZ,
@@ -103,8 +40,12 @@ export function ScreenSurface({
 
   // Full front black glass plate
   const frontGlassGeo = useMemo(() => {
-    const shape = createRoundedRectShape(width - 0.012, height - 0.012, Math.max(0.01, cornerRadius - 0.008));
-    return new THREE.ShapeGeometry(shape, 18);
+    const shape = createRoundedRectShape(
+      width - 0.012,
+      height - 0.012,
+      Math.max(0.01, cornerRadius - 0.008)
+    );
+    return new THREE.ShapeGeometry(shape, 24);
   }, [width, height, cornerRadius]);
 
   // Active OLED/LCD display area
@@ -122,8 +63,7 @@ export function ScreenSurface({
 
   const displayGeo = useMemo(() => {
     const shape = createRoundedRectShape(displayDims.w, displayDims.h, displayDims.r);
-    const geo = new THREE.ShapeGeometry(shape, 18);
-    // Normalize UVs to [0, 1] for texture mapping
+    const geo = new THREE.ShapeGeometry(shape, 24);
     const pos = geo.attributes.position;
     const uv = geo.attributes.uv;
     for (let i = 0; i < pos.count; i++) {
@@ -135,10 +75,9 @@ export function ScreenSurface({
     return geo;
   }, [displayDims]);
 
-  const accentHex = model.colors[0]?.swatchHex ?? '#3b82f6';
   const screenTex = useMemo(
-    () => createScreenTexture(accentHex, model.year, isHomeButton),
-    [accentHex, model.year, isHomeButton]
+    () => createStockWallpaperTexture(model, color),
+    [model, color]
   );
 
   useEffect(() => {
@@ -170,7 +109,7 @@ export function ScreenSurface({
     if (cutout.type === 'none') return null;
     const r = cutout.type === 'island' ? cutout.h / 2 : 0.024;
     const shape = createRoundedRectShape(cutout.w, cutout.h, r);
-    return new THREE.ShapeGeometry(shape, 14);
+    return new THREE.ShapeGeometry(shape, 18);
   }, [cutout]);
 
   useEffect(() => {
@@ -196,7 +135,7 @@ export function ScreenSurface({
     if (displayMatRef.current) {
       const p = powerRef.current;
       displayMatRef.current.color.copy(offColor).lerp(onColor, p);
-      const baseEmissive = isDisplayHighlighted ? 1.25 : 0.72;
+      const baseEmissive = isDisplayHighlighted ? 0.92 : 0.72;
       displayMatRef.current.emissiveIntensity = baseEmissive * p;
     }
   });
@@ -208,13 +147,13 @@ export function ScreenSurface({
         <meshPhysicalMaterial
           color="#060609"
           metalness={0.05}
-          roughness={0.05}
+          roughness={0.06}
           clearcoat={1}
-          clearcoatRoughness={0.03}
+          clearcoatRoughness={0.045}
         />
       </mesh>
 
-      {/* Active OLED/LCD Display Panel */}
+      {/* Active OLED/LCD Display Panel with Authentic Out-of-the-Box Stock Wallpaper */}
       <mesh
         geometry={displayGeo}
         position={[0, 0, frontZ + 0.002]}
@@ -232,13 +171,13 @@ export function ScreenSurface({
         <meshPhysicalMaterial
           ref={displayMatRef}
           map={screenTex}
-          emissive="#1a2234"
+          emissive="#ffffff"
           emissiveMap={screenTex}
-          emissiveIntensity={screenOn ? (isDisplayHighlighted ? 1.25 : 0.72) : 0}
-          roughness={0.05}
-          metalness={0.05}
+          emissiveIntensity={screenOn ? 0.72 : 0}
+          roughness={0.065}
+          metalness={0.04}
           clearcoat={1}
-          clearcoatRoughness={0.025}
+          clearcoatRoughness={0.045}
         />
       </mesh>
 
@@ -271,7 +210,7 @@ export function ScreenSurface({
             onHoverPart(null);
           }}
         >
-          <circleGeometry args={[0.019, 24]} />
+          <circleGeometry args={[0.019, 28]} />
           <meshPhysicalMaterial
             color="#0b1736"
             metalness={0.2}
@@ -281,8 +220,8 @@ export function ScreenSurface({
         </mesh>
         {isFrontCamHighlighted && (
           <mesh position={[0, 0, 0.001]}>
-            <ringGeometry args={[0.024, 0.034, 28]} />
-            <meshBasicMaterial color="#3b82f6" transparent opacity={0.95} />
+            <ringGeometry args={[0.022, 0.027, 32]} />
+            <meshBasicMaterial color="#ffffff" transparent opacity={0.62} />
           </mesh>
         )}
       </group>
@@ -291,28 +230,14 @@ export function ScreenSurface({
       {isHomeButton && (
         <group position={[0, -height / 2 + 0.082, frontZ + 0.0025]}>
           <mesh>
-            <ringGeometry args={[0.048, 0.056, 36]} />
+            <ringGeometry args={[0.048, 0.056, 40]} />
             <meshStandardMaterial color="#686b73" metalness={0.9} roughness={0.2} />
           </mesh>
           <mesh position={[0, 0, -0.0005]}>
-            <circleGeometry args={[0.048, 32]} />
+            <circleGeometry args={[0.048, 36]} />
             <meshPhysicalMaterial color="#09090d" roughness={0.08} clearcoat={1} />
           </mesh>
         </group>
-      )}
-
-      {/* Subtle border highlight when display is hovered */}
-      {isDisplayHighlighted && (
-        <mesh position={[0, 0, frontZ + 0.003]} raycast={() => null}>
-          <ringGeometry
-            args={[
-              Math.min(displayDims.w, displayDims.h) * 0.48,
-              Math.min(displayDims.w, displayDims.h) * 0.49,
-              4,
-            ]}
-          />
-          <meshBasicMaterial color="#3b82f6" transparent opacity={0} />
-        </mesh>
       )}
     </group>
   );

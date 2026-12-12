@@ -6,10 +6,11 @@ import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import type { CameraPreset } from '../../types/iphone';
 
 interface CameraRigProps {
-  preset: CameraPreset;
-  presetTrigger: number;
+  /** Only triggers a camera glide when trigger increments (explicit preset click or initial load) */
+  presetCommand: { preset: CameraPreset; trigger: number };
   flashlightOn: boolean;
   isWideModel: boolean;
+  onUserOrbit: () => void;
 }
 
 const PRESET_VIEWS: Record<CameraPreset, { pos: [number, number, number]; target: [number, number, number] }> = {
@@ -20,7 +21,12 @@ const PRESET_VIEWS: Record<CameraPreset, { pos: [number, number, number]; target
   side: { pos: [2.95, 0.05, 0.18], target: [0, 0, 0] },
 };
 
-export function CameraRig({ preset, presetTrigger, flashlightOn, isWideModel }: CameraRigProps) {
+export function CameraRig({
+  presetCommand,
+  flashlightOn,
+  isWideModel,
+  onUserOrbit,
+}: CameraRigProps) {
   const controlsRef = useRef<OrbitControlsImpl>(null);
   const { camera, size } = useThree();
 
@@ -29,26 +35,24 @@ export function CameraRig({ preset, presetTrigger, flashlightOn, isWideModel }: 
   const goalTarget = useRef(new THREE.Vector3(...PRESET_VIEWS.iso.target));
   const prevFlashRef = useRef(flashlightOn);
 
-  // Store viewport size and wide-model flag in refs so folding/unfolding iPhone Duo
-  // NEVER moves or resets the user's camera position.
   const isWideRef = useRef(isWideModel);
   const sizeRef = useRef(size);
   isWideRef.current = isWideModel;
   sizeRef.current = size;
 
-  // Move camera ONLY on initial mount or when the user explicitly selects a preset button
+  // Move camera ONLY when presetCommand.trigger changes (initial mount or explicit preset button click)
   useEffect(() => {
-    const view = PRESET_VIEWS[preset];
+    const view = PRESET_VIEWS[presetCommand.preset];
     const { width, height } = sizeRef.current;
     const aspect = width / Math.max(1, height);
     const narrowFactor = aspect < 0.85 ? Math.min(1.6, 0.88 / Math.max(0.42, aspect)) : 1;
-    const wideModelFactor = isWideRef.current && preset !== 'cameras' ? 1.32 : 1;
+    const wideModelFactor = isWideRef.current && presetCommand.preset !== 'cameras' ? 1.32 : 1;
     const scale = narrowFactor * wideModelFactor;
 
     goalPos.current.set(view.pos[0] * scale, view.pos[1] * scale, view.pos[2] * scale);
     goalTarget.current.set(...view.target);
     animatingRef.current = true;
-  }, [preset, presetTrigger]);
+  }, [presetCommand.preset, presetCommand.trigger]);
 
   // If user activates flashlight while looking straight at the front screen, orbit gently to rear 3/4
   useEffect(() => {
@@ -90,6 +94,7 @@ export function CameraRig({ preset, presetTrigger, flashlightOn, isWideModel }: 
       maxDistance={6.5}
       onStart={() => {
         animatingRef.current = false;
+        onUserOrbit();
       }}
     />
   );
