@@ -104,20 +104,65 @@ export function buildPortPartInfo(
 
 export function buildActionButtonPartInfo(
   model: IphoneModel,
-  anchor?: [number, number, number]
+  anchor?: [number, number, number],
+  isMuted = true
 ): HoveredPart {
   const isAction = model.geometry.muteControl === 'action-button';
   return {
     id: 'action-button',
     category: 'control',
     title: isAction ? 'Action Button' : 'Ring / Silent Switch',
-    subtitle: isAction ? 'Customizable quick-action button' : 'Classic mechanical silent toggle',
+    subtitle: isAction
+      ? 'Customizable quick-action button'
+      : isMuted
+        ? 'Silent mode active · Click switch to toggle'
+        : 'Ring mode active · Click switch to toggle',
     details: isAction
       ? [
           { label: 'Actions', value: 'Flashlight, Camera, Silent, Voice Memo, Shortcuts' },
           { label: 'Feedback', value: 'Precision Taptic Engine haptic response' },
         ]
-      : [{ label: 'Function', value: 'Instant mute toggle with iconic orange accent' }],
+      : [
+          { label: 'State', value: isMuted ? 'Silent (Orange indicator exposed)' : 'Ring (Normal audio)' },
+          { label: 'Mechanism', value: 'Front-to-back mechanical rocker toggle' },
+        ],
+    anchor,
+  };
+}
+
+export function buildVolumeButtonPartInfo(
+  direction: 'up' | 'down',
+  anchor?: [number, number, number]
+): HoveredPart {
+  return {
+    id: direction === 'up' ? 'volume-up' : 'volume-down',
+    category: 'control',
+    title: direction === 'up' ? 'Volume Up Button' : 'Volume Down Button',
+    subtitle: 'Machined tactile side control',
+    details: [
+      { label: 'Functions', value: 'Media & ringer volume, camera shutter, QuickTake' },
+      { label: 'Shortcuts', value: 'Press with Side Button for Screenshot or Emergency SOS' },
+    ],
+    anchor,
+  };
+}
+
+export function buildPowerButtonPartInfo(
+  model: IphoneModel,
+  anchor?: [number, number, number]
+): HoveredPart {
+  const isSE = model.geometry.frontStyle === 'home-button';
+  return {
+    id: 'power-button',
+    category: 'control',
+    title: isSE ? 'Sleep / Wake Button' : 'Side Button',
+    subtitle: isSE ? 'Power & screen lock control' : 'Power, Siri & Apple Pay control',
+    details: isSE
+      ? [{ label: 'Functions', value: 'Wake / sleep display, power off, lock screen' }]
+      : [
+          { label: 'Press & Hold', value: 'Siri & Apple Intelligence' },
+          { label: 'Double-Click', value: 'Apple Pay & Wallet authentication' },
+        ],
     anchor,
   };
 }
