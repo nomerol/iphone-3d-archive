@@ -16,11 +16,11 @@ interface ViewportControlsProps {
 }
 
 const PRESETS: { id: CameraPreset; label: string }[] = [
-  { id: 'iso', label: '3D-обзор' },
-  { id: 'back', label: 'Сзади' },
-  { id: 'cameras', label: 'Камеры' },
-  { id: 'front', label: 'Спереди' },
-  { id: 'side', label: 'Сбоку' },
+  { id: 'iso', label: '3D View' },
+  { id: 'back', label: 'Back' },
+  { id: 'cameras', label: 'Cameras' },
+  { id: 'front', label: 'Front' },
+  { id: 'side', label: 'Side' },
 ];
 
 export function ViewportControls({
@@ -45,11 +45,11 @@ export function ViewportControls({
             <span className="h-2 w-2 rounded-full bg-white/80 shadow-[0_0_8px_rgba(255,255,255,0.6)]" />
             <span className="text-[12.5px] font-semibold text-white">{model.name}</span>
             <span className="text-[11px] text-zinc-400">
-              {model.dimensions.heightMm} × {model.dimensions.widthMm} × {model.dimensions.thicknessMm} мм
+              {model.dimensions.heightMm} × {model.dimensions.widthMm} × {model.dimensions.thicknessMm} mm
             </span>
           </div>
 
-          {/* Camera Presets (auto-switches back to '3D-обзор' when user drags manually) */}
+          {/* Camera Presets (auto-switches back to '3D View' when user drags manually) */}
           <div className="pointer-events-auto glass-pill flex items-center gap-1 rounded-full p-1">
             {PRESETS.map((p) => (
               <button
@@ -73,7 +73,7 @@ export function ViewportControls({
           <div className="flex justify-center">
             <div className="flex items-center gap-2 rounded-full border border-amber-400/30 bg-amber-500/12 backdrop-blur-md px-3.5 py-1 text-[11px] font-medium text-amber-200">
               <span className="h-1.5 w-1.5 rounded-full bg-amber-300 animate-pulse" />
-              Фонарик включён · Студийный свет приглушён
+              Flashlight On · Studio Lights Dimmed
             </div>
           </div>
         )}
@@ -119,14 +119,14 @@ export function ViewportControls({
             }`}
           >
             <Flashlight className={`h-3.5 w-3.5 ${flashlightOn ? 'text-amber-300' : 'text-zinc-400'}`} />
-            {flashlightOn ? 'Выкл. фонарик' : 'Фонарик'}
+            {flashlightOn ? 'Flashlight Off' : 'Flashlight'}
           </button>
 
           {/* Screen Power On/Off Button */}
           <button
             type="button"
             onClick={onToggleScreen}
-            title={screenOn ? 'Потушить экран' : 'Включить экран'}
+            title={screenOn ? 'Turn off screen' : 'Wake screen'}
             className={`flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-[12px] font-medium transition cursor-pointer ${
               screenOn
                 ? 'bg-white/[0.08] text-zinc-100 border border-white/18 hover:bg-white/[0.14]'
@@ -138,7 +138,7 @@ export function ViewportControls({
             ) : (
               <MonitorOff className="h-3.5 w-3.5 text-zinc-500" />
             )}
-            {screenOn ? 'Потушить экран' : 'Включить экран'}
+            {screenOn ? 'Screen Off' : 'Screen On'}
           </button>
 
           {/* Foldable Open/Close Control exclusively for iPhone Duo */}
@@ -153,7 +153,7 @@ export function ViewportControls({
               }`}
             >
               <BookOpen className="h-3.5 w-3.5 text-purple-300" />
-              {isUnfolded ? 'Сложить Duo' : 'Разложить Duo'}
+              {isUnfolded ? 'Fold Duo' : 'Unfold Duo'}
             </button>
           )}
         </div>
@@ -161,7 +161,7 @@ export function ViewportControls({
         {/* Subtle usage hint */}
         <div className="flex items-center gap-1.5 text-[11px] text-zinc-500">
           <Rotate3D className="h-3 w-3" />
-          <span>Тяните мышью для вращения 360° · Наведите на линзы камеры, LiDAR, экран или порт</span>
+          <span>Drag to rotate 360° · Hover over camera lenses, LiDAR, display, or port</span>
         </div>
       </div>
     </>

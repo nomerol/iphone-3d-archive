@@ -1,32 +1,32 @@
-# iPhone 3D Архив (iPhone X — 2026)
+# iPhone 3D Archive (iPhone X — 2026)
 
-Интерактивная 3D-энциклопедия всех моделей iPhone от **iPhone X (2017)** до **iPhone 18 Pro Max** и складного **iPhone Duo (2026)** прямо в браузере.
+An interactive browser-based 3D encyclopedia showcasing every official iPhone model from **iPhone X (2017)** through **iPhone 18 Pro Max** and the foldable **iPhone Duo (2026)**.
 
-**Онлайн-демо:** https://nomerol.github.io/iphone-3d-archive/
+**Live Demo:** https://nomerol.github.io/iphone-3d-archive/
 
-## Возможности
+## Features
 
-- **38 моделей в реальных пропорциях (мм):** единый физический масштаб от компактного `iPhone 13 mini` и ультратонкого `iPhone Air (5.64 мм)` до `iPhone 18 Pro Max` и складного `iPhone Duo`.
-- **Официальные цвета каждой линейки:** переключение строго тех расцветок и фактур (сталь, алюминий, титан, глянцевое/матовое стекло), которые выходили для выбранной модели.
-- **Фонарик True Tone с авто-затемнением сцены:** реалистичный объёмный луч света, `SpotLight`, свечение `Bloom` и плавное приглушение студийного освещения.
-- **Тушение и включение экрана:** плавное выключение OLED/LCD дисплея (включая оба экрана `iPhone Duo`).
-- **Складной механизм iPhone Duo:** плавная 3D-анимация раскрытия и складывания без смещения камеры.
-- **Интерактивные хотспоты:** наведение на линзы камер (матрица, МП, диафрагма, фокусное, зум, стабилизация), LiDAR, вспышку, экран, порт или кнопки подсвечивает узел в 3D и синхронизируется с панелью характеристик справа.
-- **Сглаживание и оптимизация:** аппаратный MSAA 4× + SMAA, процедурное освещение без тяжёлых HDRI, общий вес логики и базы из 38 моделей ~34 КБ gzip.
+- **38 Models in Real Physical Scale (mm):** True-to-life millimeter proportions across the entire lineup — from the compact `iPhone 13 mini` and ultra-thin `iPhone Air (5.64 mm)` to `iPhone 18 Pro Max` and the foldable `iPhone Duo`.
+- **Official Lineup Finishes:** Switch exclusively between the official colors and surface materials (stainless steel, aluminum, titanium, glossy/matte glass, matte ceramic) released for each specific model.
+- **True Tone Flashlight with Auto-Dimming Studio:** Activate the rear LED flash for a realistic volumetric light cone, real-time `SpotLight`, `Bloom` glow, and smooth automatic studio dimming.
+- **Display Power Toggle & Authentic Stock Wallpapers:** Every generation ships with its signature out-of-the-box colorway-matched wallpaper and era-accurate iOS Lock Screen clock, with smooth OLED/LCD power-off to reflective black glass.
+- **Foldable iPhone Duo Mechanism:** Smooth 3D open/close hinge animation with independent camera positioning.
+- **Interactive Hardware Inspector:** Hover over individual camera lenses (sensor, megapixels, aperture, focal length, zoom, stabilization), LiDAR, flash, display, buttons, or charging port for subtle white 3D highlights and bi-directional sync with the right-hand specs panel.
+- **Anti-Aliasing & Performance:** Hardware 4× MSAA + SMAA High post-processing, baked 1024px studio environment cubemap (zero external HDRI downloads), and proper WebGL resource disposal (~37 KB gzipped app bundle).
 
-## Стек
+## Tech Stack
 
 - **React 19 + TypeScript + Vite 6 + Tailwind CSS 4**
 - **Three.js + React Three Fiber + Drei + Postprocessing**
 
-## Локальный запуск
+## Local Development
 
 ```bash
 npm install
 npm run dev
 ```
 
-## Сборка
+## Production Build
 
 ```bash
 npm run build

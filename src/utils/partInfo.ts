@@ -5,15 +5,15 @@ export function buildCameraPartInfo(
   anchor?: [number, number, number]
 ): HoveredPart {
   const details: { label: string; value: string }[] = [
-    { label: 'Разрешение', value: cam.megapixels },
-    { label: 'Матрица', value: cam.sensor },
-    { label: 'Диафрагма', value: cam.aperture },
-    { label: 'Фокусное', value: cam.focalLength },
+    { label: 'Resolution', value: cam.megapixels },
+    { label: 'Sensor', value: cam.sensor },
+    { label: 'Aperture', value: cam.aperture },
+    { label: 'Focal Length', value: cam.focalLength },
   ];
   if (cam.zoom) {
-    details.push({ label: 'Зум', value: cam.zoom });
+    details.push({ label: 'Zoom', value: cam.zoom });
   }
-  details.push({ label: 'Стабилизация', value: cam.stabilization });
+  details.push({ label: 'Stabilization', value: cam.stabilization });
 
   return {
     id: cam.id,
@@ -29,12 +29,12 @@ export function buildLidarPartInfo(anchor?: [number, number, number]): HoveredPa
   return {
     id: 'lidar',
     category: 'sensor',
-    title: 'Сканер LiDAR',
-    subtitle: 'Лазерный дальномер Time-of-Flight (dToF)',
+    title: 'LiDAR Scanner',
+    subtitle: 'Direct Time-of-Flight (dToF) laser rangefinder',
     details: [
-      { label: 'Дальность', value: 'до 5 метров' },
-      { label: 'Назначение', value: 'Мгновенный автофокус в темноте (до 6× быстрее)' },
-      { label: 'Возможности', value: 'Ночные портреты, 3D-сканирование и AR' },
+      { label: 'Range', value: 'Up to 5 meters' },
+      { label: 'Autofocus', value: 'Up to 6× faster in low light' },
+      { label: 'Capabilities', value: 'Night mode portraits, 3D scanning & AR' },
     ],
     anchor,
   };
@@ -49,11 +49,11 @@ export function buildFlashPartInfo(
   return {
     id: 'flash',
     category: 'flash',
-    title: isAdaptive ? 'Адаптивная вспышка True Tone' : 'Вспышка True Tone (Slow Sync)',
-    subtitle: flashlightOn ? 'Фонарик сейчас включён' : 'Нажмите «Фонарик» внизу для активации',
+    title: isAdaptive ? 'Adaptive True Tone Flash' : 'True Tone Flash with Slow Sync',
+    subtitle: flashlightOn ? 'Flashlight is currently active' : 'Click Flashlight below or tap lens to toggle',
     details: [
-      { label: 'Тип диодов', value: isAdaptive ? '9-сегментная адаптивная матрица LED' : 'Quad-LED True Tone' },
-      { label: 'Управление', value: isAdaptive ? 'Автонастройка луча под фокусное расстояние' : 'Баланс цветовой температуры' },
+      { label: 'LED Array', value: isAdaptive ? '9-LED adaptive light matrix' : 'Quad-LED True Tone' },
+      { label: 'Beam Control', value: isAdaptive ? 'Adapts pattern to focal length' : 'Color-temperature matched' },
     ],
     anchor,
   };
@@ -67,13 +67,13 @@ export function buildDisplayPartInfo(
   return {
     id: 'display',
     category: 'display',
-    title: `Дисплей ${display.sizeInches}"`,
+    title: `${display.sizeInches}" Display`,
     subtitle: display.panelType,
     details: [
-      { label: 'Разрешение', value: `${display.resolution} (${display.ppi} ppi)` },
-      { label: 'Частота', value: display.refreshRate },
-      { label: 'Яркость', value: display.peakBrightness },
-      { label: 'Защита', value: display.protection },
+      { label: 'Resolution', value: `${display.resolution} (${display.ppi} ppi)` },
+      { label: 'Refresh Rate', value: display.refreshRate },
+      { label: 'Peak Brightness', value: display.peakBrightness },
+      { label: 'Protection', value: display.protection },
     ],
     anchor,
   };
@@ -88,11 +88,15 @@ export function buildPortPartInfo(
   return {
     id: 'port',
     category: 'port',
-    title: isUsbC ? 'Разъём USB-C' : 'Разъём Lightning',
-    subtitle: isProSpeed ? 'USB 3.2 Gen 2 (до 10 Гбит/с)' : isUsbC ? 'USB 2.0 (до 480 Мбит/с)' : 'Фирменный 8-контактный порт Apple',
+    title: isUsbC ? 'USB-C Connector' : 'Lightning Connector',
+    subtitle: isProSpeed
+      ? 'USB 3.2 Gen 2 (up to 10 Gb/s)'
+      : isUsbC
+        ? 'USB 2.0 (up to 480 Mb/s)'
+        : 'Apple 8-pin reversible connector',
     details: [
-      { label: 'Зарядка', value: model.battery.charging },
-      { label: 'Аккумулятор', value: `${model.battery.capacityMah} мА·ч (видео до ${model.battery.videoPlaybackHours} ч)` },
+      { label: 'Charging', value: model.battery.charging },
+      { label: 'Battery', value: `${model.battery.capacityMah} mAh (up to ${model.battery.videoPlaybackHours}h video)` },
     ],
     anchor,
   };
@@ -106,14 +110,14 @@ export function buildActionButtonPartInfo(
   return {
     id: 'action-button',
     category: 'control',
-    title: isAction ? 'Кнопка Action Button' : 'Переключатель звонка/беззвучного режима',
-    subtitle: isAction ? 'Настраиваемая кнопка быстрого действия' : 'Классический механический тумблер',
+    title: isAction ? 'Action Button' : 'Ring / Silent Switch',
+    subtitle: isAction ? 'Customizable quick-action button' : 'Classic mechanical silent toggle',
     details: isAction
       ? [
-          { label: 'Функции', value: 'Фонарик, Камера, Тихий режим, Диктофон, Команды' },
-          { label: 'Отклик', value: 'Тактильная отдача Taptic Engine' },
+          { label: 'Actions', value: 'Flashlight, Camera, Silent, Voice Memo, Shortcuts' },
+          { label: 'Feedback', value: 'Precision Taptic Engine haptic response' },
         ]
-      : [{ label: 'Назначение', value: 'Мгновенное отключение звука с оранжевой меткой' }],
+      : [{ label: 'Function', value: 'Instant mute toggle with iconic orange accent' }],
     anchor,
   };
 }
@@ -122,11 +126,11 @@ export function buildCameraControlPartInfo(anchor?: [number, number, number]): H
   return {
     id: 'camera-control',
     category: 'control',
-    title: 'Кнопка Camera Control',
-    subtitle: 'Сенсорная сапфировая кнопка управления камерой',
+    title: 'Camera Control',
+    subtitle: 'Flush sapphire crystal tactile & capacitive control',
     details: [
-      { label: 'Сенсоры', value: 'Датчик силы нажатия + ёмкостной свайп' },
-      { label: 'Возможности', value: 'Зум, экспозиция, глубина, стили, Visual Intelligence' },
+      { label: 'Sensors', value: 'Force sensor + capacitive touch slide' },
+      { label: 'Controls', value: 'Zoom, Exposure, Depth, Styles & Visual Intelligence' },
     ],
     anchor,
   };
@@ -139,11 +143,11 @@ export function buildHingePartInfo(
   return {
     id: 'hinge',
     category: 'body',
-    title: 'Прецизионный шарнир Duo',
-    subtitle: isOpen ? 'Смартфон раскрыт (толщина 5.2 мм)' : 'Смартфон сложен без зазора (11.3 мм)',
+    title: 'Precision Duo Hinge',
+    subtitle: isOpen ? 'Unfolded (5.2 mm ultra-thin profile)' : 'Folded flat with zero gap (11.3 mm)',
     details: [
-      { label: 'Материалы', value: 'Титан + углеволокно, нулевой зазор' },
-      { label: 'Режимы', value: 'Плавная фиксация угла, поддержка режима Flex' },
+      { label: 'Materials', value: 'Titanium & carbon fiber, zero-gap fold' },
+      { label: 'Modes', value: 'Multi-angle hold with Flex tabletop support' },
     ],
     anchor,
   };

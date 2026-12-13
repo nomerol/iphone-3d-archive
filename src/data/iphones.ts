@@ -19,9 +19,9 @@ export const IPHONES_NEWEST_FIRST: IphoneModel[] = [...ALL_IPHONES].reverse();
 export const DEFAULT_IPHONE_ID = 'iphone-18-pro-max';
 
 export const CATEGORY_LABELS: Record<LineupCategory | 'all', string> = {
-  all: 'Все',
+  all: 'All',
   pro: 'Pro',
-  standard: 'Базовые',
+  standard: 'Standard',
   'compact-air': 'mini / Air',
   budget: 'SE / e',
   foldable: 'Duo',

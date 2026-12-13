@@ -68,10 +68,10 @@ export const SidebarCatalog = memo(function SidebarCatalog({
             </div>
             <div>
               <h1 className="text-[14px] font-semibold tracking-tight text-white">
-                iPhone 3D Архив
+                iPhone 3D Archive
               </h1>
               <p className="text-[11px] text-zinc-400">
-                iPhone X — 2026 · {ALL_IPHONES.length} моделей
+                iPhone X — 2026 · {ALL_IPHONES.length} models
               </p>
             </div>
           </div>
@@ -79,7 +79,7 @@ export const SidebarCatalog = memo(function SidebarCatalog({
           <button
             type="button"
             onClick={() => setNewestFirst((v) => !v)}
-            title={newestFirst ? 'Сначала новые (2026 → 2017)' : 'Хронологически (2017 → 2026)'}
+            title={newestFirst ? 'Newest first (2026 → 2017)' : 'Chronological (2017 → 2026)'}
             className="flex h-7 w-7 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-zinc-400 transition hover:bg-white/10 hover:text-white cursor-pointer"
           >
             <ArrowDownUp className="h-3.5 w-3.5" />
@@ -93,7 +93,7 @@ export const SidebarCatalog = memo(function SidebarCatalog({
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Поиск модели, года, чипа..."
+            placeholder="Search model, year, chip..."
             className="w-full rounded-xl border border-white/10 bg-white/[0.04] py-1.5 pl-8 pr-7 text-[12px] text-zinc-100 placeholder-zinc-500 outline-none transition focus:border-blue-500/50 focus:bg-white/[0.07]"
           />
           {query && (
@@ -133,7 +133,7 @@ export const SidebarCatalog = memo(function SidebarCatalog({
       <div className="flex-1 overflow-y-auto px-2.5 py-2.5 space-y-3.5">
         {groupedModels.length === 0 ? (
           <div className="px-3 py-10 text-center text-[12px] text-zinc-500">
-            Ничего не найдено по запросу «{query}»
+            No models matching &ldquo;{query}&rdquo;
           </div>
         ) : (
           groupedModels.map((group) => (
@@ -175,7 +175,7 @@ export const SidebarCatalog = memo(function SidebarCatalog({
                           )}
                           {model.id === 'iphone-air' && (
                             <span className="rounded bg-sky-500/20 px-1 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-sky-300">
-                              5.6 мм
+                              5.6 mm
                             </span>
                           )}
                         </div>
@@ -207,8 +207,8 @@ export const SidebarCatalog = memo(function SidebarCatalog({
 
       {/* Footer count */}
       <div className="border-t border-white/8 px-4 py-2 text-[10.5px] text-zinc-500 flex items-center justify-between">
-        <span>Показано: {totalShown}</span>
-        <span>Масштаб 1:1 (мм)</span>
+        <span>Showing: {totalShown}</span>
+        <span>1:1 Scale (mm)</span>
       </div>
     </aside>
   );

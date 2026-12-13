@@ -45,7 +45,7 @@ export default function App() {
     setPresetCommand((prev) => ({ preset, trigger: prev.trigger + 1 }));
   }, []);
 
-  // Automatically reflect '3D-обзор' in the top bar as soon as user starts rotating freely
+  // Automatically reflect '3D View' in the top bar as soon as user starts rotating freely
   const handleUserOrbit = useCallback(() => {
     setActivePreset('iso');
   }, []);

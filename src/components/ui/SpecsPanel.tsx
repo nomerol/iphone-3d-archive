@@ -81,27 +81,27 @@ export function SpecsPanel({
         <div className="mt-2.5 grid grid-cols-2 gap-2">
           <div className="rounded-xl border border-white/8 bg-white/[0.025] px-2.5 py-2">
             <div className="flex items-center gap-1 text-[10px] uppercase tracking-wider text-zinc-500">
-              <Ruler className="h-3 w-3" /> Габариты (мм)
+              <Ruler className="h-3 w-3" /> Dimensions (mm)
             </div>
             <div className="mt-0.5 text-[12px] font-semibold text-zinc-100">
               {model.dimensions.heightMm} × {model.dimensions.widthMm} × {model.dimensions.thicknessMm}
             </div>
             {model.dimensions.unfoldedWidthMm && (
               <div className="mt-0.5 text-[10px] text-purple-300">
-                Раскрыт: {model.dimensions.heightMm} × {model.dimensions.unfoldedWidthMm} ×{' '}
-                {model.dimensions.unfoldedThicknessMm} мм
+                Unfolded: {model.dimensions.heightMm} × {model.dimensions.unfoldedWidthMm} ×{' '}
+                {model.dimensions.unfoldedThicknessMm} mm
               </div>
             )}
           </div>
           <div className="rounded-xl border border-white/8 bg-white/[0.025] px-2.5 py-2">
             <div className="flex items-center gap-1 text-[10px] uppercase tracking-wider text-zinc-500">
-              <Scale className="h-3 w-3" /> Вес и выступ
+              <Scale className="h-3 w-3" /> Weight & Bump
             </div>
             <div className="mt-0.5 text-[12px] font-semibold text-zinc-100">
-              {model.dimensions.weightG} г
+              {model.dimensions.weightG} g
             </div>
             <div className="mt-0.5 text-[10px] text-zinc-400">
-              Блок камер: +{model.dimensions.cameraBumpMm} мм
+              Camera bump: +{model.dimensions.cameraBumpMm} mm
             </div>
           </div>
         </div>
@@ -114,9 +114,9 @@ export function SpecsPanel({
           <div className="mb-2 flex items-center justify-between">
             <h3 className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
               <Camera className="h-3.5 w-3.5 text-blue-400" />
-              Система камер ({model.cameras.length} + Фронт.)
+              Camera System ({model.cameras.length} + Front)
             </h3>
-            <span className="text-[10px] text-zinc-500">Наведите для подсветки 3D</span>
+            <span className="text-[10px] text-zinc-500">Hover to highlight 3D</span>
           </div>
 
           <div className="space-y-2">
@@ -141,21 +141,21 @@ export function SpecsPanel({
 
                 <div className="mt-2 grid grid-cols-2 gap-x-2 gap-y-1 text-[11px]">
                   <div>
-                    <span className="text-zinc-500">Матрица: </span>
+                    <span className="text-zinc-500">Sensor: </span>
                     <span className="text-zinc-200">{cam.sensor}</span>
                   </div>
                   <div>
-                    <span className="text-zinc-500">Фокусное: </span>
+                    <span className="text-zinc-500">Focal: </span>
                     <span className="text-zinc-200">{cam.focalLength}</span>
                   </div>
                   {cam.zoom && (
                     <div className="col-span-2">
-                      <span className="text-zinc-500">Зум: </span>
+                      <span className="text-zinc-500">Zoom: </span>
                       <span className="text-zinc-200">{cam.zoom}</span>
                     </div>
                   )}
                   <div className="col-span-2">
-                    <span className="text-zinc-500">Стабилизация: </span>
+                    <span className="text-zinc-500">Stabilization: </span>
                     <span className="text-zinc-200">{cam.stabilization}</span>
                   </div>
                 </div>
@@ -184,7 +184,7 @@ export function SpecsPanel({
             >
               <div className="flex items-center justify-between gap-2">
                 <div className="text-[12px] font-semibold text-zinc-100">
-                  Фронтальная: {model.frontCamera.name}
+                  Front: {model.frontCamera.name}
                 </div>
                 <span className="rounded-md bg-white/8 px-1.5 py-0.5 text-[10px] text-zinc-300">
                   {model.frontCamera.aperture}
@@ -210,7 +210,7 @@ export function SpecsPanel({
                   True Tone
                 </div>
                 <div className="mt-1 text-[10.5px] text-zinc-400">
-                  {flashlightOn ? 'Фонарик активен' : model.year >= 2022 ? 'Адаптивный LED' : 'Quad-LED'}
+                  {flashlightOn ? 'Flashlight active' : model.year >= 2022 ? 'Adaptive LED' : 'Quad-LED'}
                 </div>
               </div>
 
@@ -227,7 +227,7 @@ export function SpecsPanel({
                     <Radio className="h-3.5 w-3.5 text-purple-400" />
                     LiDAR
                   </div>
-                  <div className="mt-1 text-[10.5px] text-zinc-400">dToF сканер (5 м)</div>
+                  <div className="mt-1 text-[10.5px] text-zinc-400">dToF scanner (5 m)</div>
                 </div>
               )}
             </div>
@@ -238,7 +238,7 @@ export function SpecsPanel({
         <section>
           <h3 className="mb-2 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
             <Monitor className="h-3.5 w-3.5 text-sky-400" />
-            Дисплей
+            Display
           </h3>
           <div
             ref={(el) => {
@@ -252,19 +252,19 @@ export function SpecsPanel({
               {model.display.sizeInches}" {model.display.panelType}
             </div>
             <div className="flex justify-between text-zinc-400">
-              <span>Разрешение</span>
+              <span>Resolution</span>
               <span className="text-zinc-200">{model.display.resolution} ({model.display.ppi} ppi)</span>
             </div>
             <div className="flex justify-between text-zinc-400">
-              <span>Частота</span>
+              <span>Refresh Rate</span>
               <span className="text-zinc-200">{model.display.refreshRate}</span>
             </div>
             <div className="flex justify-between text-zinc-400">
-              <span>Пик. яркость</span>
+              <span>Peak Brightness</span>
               <span className="text-zinc-200">{model.display.peakBrightness}</span>
             </div>
             <div className="flex justify-between text-zinc-400">
-              <span>Защита</span>
+              <span>Protection</span>
               <span className="text-zinc-200 text-right">{model.display.protection}</span>
             </div>
           </div>
@@ -274,7 +274,7 @@ export function SpecsPanel({
         <section>
           <h3 className="mb-2 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
             <Cpu className="h-3.5 w-3.5 text-indigo-400" />
-            Процессор и память
+            Chip & Memory
           </h3>
           <div className="rounded-2xl border border-white/8 bg-white/[0.03] p-3 space-y-1.5 text-[11.5px]">
             <div className="flex items-center justify-between">
@@ -292,7 +292,7 @@ export function SpecsPanel({
               <span className="text-right text-zinc-200">{model.chip.gpu}</span>
             </div>
             <div className="flex justify-between gap-2 text-zinc-400">
-              <span>ОЗУ</span>
+              <span>RAM</span>
               <span className="text-right text-zinc-200">{model.chip.ram}</span>
             </div>
             <div className="pt-1 flex flex-wrap gap-1">
@@ -309,7 +309,7 @@ export function SpecsPanel({
         <section>
           <h3 className="mb-2 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
             <BatteryCharging className="h-3.5 w-3.5 text-emerald-400" />
-            Аккумулятор и разъём
+            Battery & Port
           </h3>
           <div
             ref={(el) => {
@@ -320,15 +320,15 @@ export function SpecsPanel({
             className={`${cardClass('port')} cursor-pointer space-y-1.5 text-[11.5px]`}
           >
             <div className="flex justify-between text-zinc-400">
-              <span>Ёмкость</span>
-              <span className="font-semibold text-zinc-100">{model.battery.capacityMah} мА·ч</span>
+              <span>Capacity</span>
+              <span className="font-semibold text-zinc-100">{model.battery.capacityMah} mAh</span>
             </div>
             <div className="flex justify-between text-zinc-400">
-              <span>Видео до</span>
-              <span className="text-zinc-200">{model.battery.videoPlaybackHours} ч</span>
+              <span>Video Playback</span>
+              <span className="text-zinc-200">Up to {model.battery.videoPlaybackHours}h</span>
             </div>
             <div className="flex justify-between text-zinc-400">
-              <span>Порт</span>
+              <span>Port</span>
               <span className="uppercase text-zinc-200">{model.geometry.port}</span>
             </div>
             <div className="text-[11px] text-zinc-400 pt-0.5">{model.battery.charging}</div>
@@ -339,7 +339,7 @@ export function SpecsPanel({
         <section className="pb-2">
           <h3 className="mb-2 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
             <Layers className="h-3.5 w-3.5 text-zinc-400" />
-            Корпус и связь
+            Materials & Connectivity
           </h3>
           <div className="rounded-2xl border border-white/8 bg-white/[0.03] p-3 space-y-2 text-[11.5px]">
             <p className="text-zinc-300 leading-relaxed">{model.materialsSummary}</p>
